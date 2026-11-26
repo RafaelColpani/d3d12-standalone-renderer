@@ -1,11 +1,15 @@
 # Prerequisites
 *.d
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# Compiled files
 *.obj
+*.o
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.lib
+*.exp
 
 # Precompiled Headers
 *.gch
@@ -41,6 +45,7 @@
 # Build directories
 [Bb]uild/
 [Bb]uild-*/
+out/
 cmake-build-*/
 
 # CMake generated files
@@ -50,6 +55,9 @@ cmake_install.cmake
 Makefile
 install_manifest.txt
 compile_commands.json
+
+# Local CMake presets
+CMakeUserPresets.json
 
 # Temporary files
 *.tmp
@@ -66,3 +74,9 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
