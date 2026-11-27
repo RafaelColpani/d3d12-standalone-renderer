@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <Windows.h>
@@ -11,74 +12,106 @@
 
 class D3D12Renderer
 {
-    public:
-        static constexpr UINT FrameCount = 2;
+public:
 
-        D3D12Renderer() = default;
-        ~D3D12Renderer();
+    static constexpr UINT FrameCount = 2;
 
-        D3D12Renderer(const D3D12Renderer &) = delete;
-        D3D12Renderer &operator=(const D3D12Renderer &) = delete;
+    D3D12Renderer() = default;
 
-        void Initialize(
-            HWND hwnd,
-            UINT width,
-            UINT height);
+    ~D3D12Renderer();
 
-        void Render();
+    D3D12Renderer(const D3D12Renderer&) = delete;
+    D3D12Renderer& operator=(const D3D12Renderer&) = delete;
 
-    private:
-        void CreateCommandQueue();
-        void CreateSwapChain(HWND hwnd);
-        void CreateRenderTargets();
-        void CreateCommandAllocators();
-        void CreateCommandList();
-        void CreateSynchronization();
+    void Initialize(
+        HWND hwnd,
+        UINT width,
+        UINT height
+    );
 
-        void PopulateCommandList(UINT frameIndex);
+    void Render();
 
-        void WaitForFrame(UINT frameIndex);
-        void WaitForGpu();
+private:
 
-        static void CheckHR(
-            HRESULT result,
-            const char *operation);
+    static void CheckHR(
+        HRESULT result,
+        const char* operation
+    );
 
-        UINT m_width = 0;
-        UINT m_height = 0;
+    // Direct3D initialization.
+    void CreateCommandQueue();
+    void CreateSwapChain(HWND hwnd);
+    void CreateRenderTargets();
+    void CreateCommandAllocators();
+    void CreateCommandList();
+    void CreateSynchronization();
 
-        // Direct3D 12 objects.
-        Microsoft::WRL::ComPtr<ID3D12Device> m_device;
-        Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue;
-        Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_commandList;
-        Microsoft::WRL::ComPtr<IDXGIFactory4> m_factory;
-        Microsoft::WRL::ComPtr<IDXGISwapChain3> m_swapChain;
-        
-        // Render targets.
-        Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_rtvHeap;
+    // Graphics pipeline.
+    void CreateRootSignature();
+    void CreatePipelineState();
 
-        std::array<
-            Microsoft::WRL::ComPtr<ID3D12Resource>,
-            FrameCount>
-            m_renderTargets;
+    // Geometry.
+    void CreateVertexBuffer();
 
-        UINT m_rtvDescriptorSize = 0;
+    // Frame operations.
+    void PopulateCommandList(UINT frameIndex);
 
-        // Frame resources.
-        std::array<
-            Microsoft::WRL::ComPtr<ID3D12CommandAllocator>,
-            FrameCount>
-            m_commandAllocators;
+    // GPU synchronization.
+    void WaitForFrame(UINT frameIndex);
+    void WaitForGpu();
 
-        // Synchronization.
-        Microsoft::WRL::ComPtr<ID3D12Fence> m_fence;
+    UINT m_width = 0;
+    UINT m_height = 0;
 
-        std::array<UINT64, FrameCount> m_frameFenceValues{};
+    // Direct3D 12 Device.
+    Microsoft::WRL::ComPtr<ID3D12Device> m_device;
 
-        UINT64 m_fenceValue = 0;
-        HANDLE m_fenceEvent = nullptr;
+    // Command infrastructure.
+    Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue;
 
-        // Rendering configuration.
-        D3D12_VIEWPORT m_viewport{};
-        D3D12_RECT m_scissorRect{};
+    Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_commandList;
+
+    std::array<
+        Microsoft::WRL::ComPtr<ID3D12CommandAllocator>,
+        FrameCount
+    > m_commandAllocators;
+
+    // DXGI.
+    Microsoft::WRL::ComPtr<IDXGIFactory4> m_factory;
+
+    Microsoft::WRL::ComPtr<IDXGISwapChain3> m_swapChain;
+
+    // Render Targets.
+    Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_rtvHeap;
+
+    std::array<
+        Microsoft::WRL::ComPtr<ID3D12Resource>,
+        FrameCount
+    > m_renderTargets;
+
+    UINT m_rtvDescriptorSize = 0;
+
+    // Graphics Pipeline.
+    Microsoft::WRL::ComPtr<ID3D12RootSignature> m_rootSignature;
+
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> m_pipelineState;
+
+    // Vertex Buffer.
+    Microsoft::WRL::ComPtr<ID3D12Resource> m_vertexBuffer;
+
+    D3D12_VERTEX_BUFFER_VIEW m_vertexBufferView{};
+
+    // GPU Synchronization.
+    Microsoft::WRL::ComPtr<ID3D12Fence> m_fence;
+
+    std::array<UINT64, FrameCount> m_frameFenceValues{};
+
+    UINT64 m_fenceValue = 0;
+
+    HANDLE m_fenceEvent = nullptr;
+
+    // Rendering configuration.
+    D3D12_VIEWPORT m_viewport{};
+
+    D3D12_RECT m_scissorRect{};
 };
