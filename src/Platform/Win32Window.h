@@ -4,40 +4,42 @@
 
 class Win32Window
 {
-    public:
-        //register and create window
-        bool Create(
-            HINSTANCE instance,
-            UINT width,
-            UINT height,
-            const wchar_t * title
-        );
-    
-        bool ProcessMessages();
+public:
+    Win32Window() = default;
+    ~Win32Window();
 
-        HWND GetHandle() const
-        {
-            return m_hwnd;
-        }
+    Win32Window(const Win32Window&) = delete;
+    Win32Window& operator=(const Win32Window&) = delete;
 
-    private:
-        //receive messages sent by Windows
-        static LRESULT CALLBACK WindowProc(
-            HWND hwnd,
-            UINT message, 
-            WPARAM wPAram,
-            LPARAM lParam
-        );
+    [[nodiscard]] bool Create(
+        HINSTANCE instance,
+        UINT width,
+        UINT height,
+        const wchar_t* title
+    );
 
-        LRESULT HandleMessage(
-            HWND hwnd,
-            UINT message, 
-            WPARAM wPAram,
-            LPARAM lParam
-        );
+    [[nodiscard]] bool ProcessMessages();
 
-        HINSTANCE m_instance = nullptr;
-        HWND m_hwnd = nullptr; //window identifier - Swap Chain
+    [[nodiscard]] HWND GetHandle() const noexcept
+    {
+        return m_hwnd;
+    }
 
-        bool m_isRunning = true;
+private:
+    static LRESULT CALLBACK WindowProc(
+        HWND hwnd,
+        UINT message,
+        WPARAM wParam,
+        LPARAM lParam
+    );
+
+    LRESULT HandleMessage(
+        HWND hwnd,
+        UINT message,
+        WPARAM wParam,
+        LPARAM lParam
+    );
+
+    HWND m_hwnd = nullptr;
+    bool m_isRunning = true;
 };

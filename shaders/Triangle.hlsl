@@ -10,21 +10,16 @@ struct PSInput
     float4 color    : COLOR;
 };
 
-// Vertex Shader
+// Transforms vertex input into clip-space output and forwards vertex color.
 PSInput VSMain(VSInput input)
 {
     PSInput output;
-
-    //Convert the 3D position into clip-space position.
     output.position = float4(input.position, 1.0f);
-
-    //Pass vertex color to the next stage.
     output.color = input.color;
-
     return output;
 }
 
-//Pixel Shader
+// Returns the interpolated color for each pixel shader invocation.
 float4 PSMain(PSInput input) : SV_TARGET
 {
     return input.color;

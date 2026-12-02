@@ -1,4 +1,3 @@
-
 #pragma once
 
 #define D3D12_SHADER_DIR L"@SHADER_OUTPUT_DIR@"

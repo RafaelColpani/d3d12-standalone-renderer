@@ -1,44 +1,68 @@
-#include "Win32Window.h"
-#include <stdexcept>
+#include "Platform/Win32Window.h"
+
+#pragma region WindowConfiguration
 
 namespace
 {
-    constexpr wchar_t WindowClassName[] = L"D3D12StandaloneRendererWindow";
 
-    constexpr DWORD WindowStyle =
-        WS_OVERLAPPED |
-        WS_CAPTION |
-        WS_SYSMENU |
-        WS_MINIMIZEBOX;
+constexpr wchar_t kWindowClassName[] =
+    L"D3D12StandaloneRendererWindow";
+
+constexpr DWORD kWindowStyle =
+    WS_OVERLAPPED |
+    WS_CAPTION |
+    WS_SYSMENU |
+    WS_MINIMIZEBOX;
+
+} // namespace
+
+#pragma endregion
+
+#pragma region WindowLifecycle
+
+Win32Window::~Win32Window()
+{
+    // Destroy the native window if it is still alive.
+    if (m_hwnd != nullptr)
+    {
+        DestroyWindow(m_hwnd);
+    }
 }
 
 bool Win32Window::Create(
     HINSTANCE instance,
     UINT width,
     UINT height,
-    const wchar_t * title
-){
-    m_instance = instance;
-    m_isRunning = true;
-
-    //Register window class
-    WNDCLASSEXW windowClass{};
-
-    windowClass.cbSize = sizeof(WNDCLASSEXW);
-    windowClass.lpfnWndProc = &Win32Window::WindowProc;
-    windowClass.hInstance = m_instance;
-    windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    windowClass.lpszClassName = WindowClassName;
-
-    if(RegisterClassExW(&windowClass) == 0)
+    const wchar_t* title
+)
+{
+    if (
+        instance == nullptr ||
+        width == 0 ||
+        height == 0 ||
+        title == nullptr ||
+        m_hwnd != nullptr
+    )
     {
-        if(GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
-        {
-            return false;
-        }
+        return false;
     }
 
-    //Calculate outer window size
+    m_isRunning = true;
+
+    WNDCLASSEXW windowClass{};
+    windowClass.cbSize = sizeof(windowClass);
+    windowClass.lpfnWndProc = &Win32Window::WindowProc;
+    windowClass.hInstance = instance;
+    windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.lpszClassName = kWindowClassName;
+
+    if (RegisterClassExW(&windowClass) == 0 &&
+        GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
+    {
+        return false;
+    }
+
+    // Convert the requested client area into the outer window dimensions.
     RECT windowRect
     {
         0,
@@ -47,54 +71,52 @@ bool Win32Window::Create(
         static_cast<LONG>(height)
     };
 
-    if(!AdjustWindowRect(
-        &windowRect,
-        WindowStyle,
-        FALSE
-    )){
+    if (!AdjustWindowRect(&windowRect, kWindowStyle, FALSE))
+    {
         return false;
     }
 
-    //Create window
     m_hwnd = CreateWindowExW(
         0,
-        WindowClassName,
+        kWindowClassName,
         title,
-        WindowStyle,
+        kWindowStyle,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         windowRect.right - windowRect.left,
         windowRect.bottom - windowRect.top,
         nullptr,
         nullptr,
-        m_instance,
+        instance,
         this
     );
 
-    if(m_hwnd == nullptr)
+    if (m_hwnd == nullptr)
     {
         return false;
     }
 
     ShowWindow(m_hwnd, SW_SHOW);
-
     return true;
-
 }
+
+#pragma endregion
+
+#pragma region WindowMessages
 
 LRESULT CALLBACK Win32Window::WindowProc(
     HWND hwnd,
     UINT message,
     WPARAM wParam,
     LPARAM lParam
-){
-    // C++ to Win32 window
-    if(message == WM_NCCREATE)
+)
+{
+    if (message == WM_NCCREATE)
     {
-        auto* createInfo =
-            reinterpret_cast<CREATESTRUCTW*>(lParam);
+        const auto* createInfo =
+            reinterpret_cast<const CREATESTRUCTW*>(lParam);
 
-        auto* window = 
+        auto* window =
             static_cast<Win32Window*>(createInfo->lpCreateParams);
 
         SetWindowLongPtrW(
@@ -108,22 +130,24 @@ LRESULT CALLBACK Win32Window::WindowProc(
         GetWindowLongPtrW(hwnd, GWLP_USERDATA)
     );
 
-    if(window != nullptr)
+    if (window == nullptr)
     {
-        return window->HandleMessage(
-            hwnd,
-            message,
-            wParam,
-            lParam
-        );
+        return DefWindowProcW(hwnd, message, wParam, lParam);
     }
 
-    return DefWindowProcW(
+    const LRESULT result = window->HandleMessage(
         hwnd,
         message,
         wParam,
         lParam
     );
+
+    if (message == WM_NCDESTROY)
+    {
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+    }
+
+    return result;
 }
 
 LRESULT Win32Window::HandleMessage(
@@ -131,51 +155,44 @@ LRESULT Win32Window::HandleMessage(
     UINT message,
     WPARAM wParam,
     LPARAM lParam
-){
-    switch(message)
+)
+{
+    switch (message)
     {
         case WM_DESTROY:
         {
             m_hwnd = nullptr;
             m_isRunning = false;
-
             PostQuitMessage(0);
-
             return 0;
         }
 
         default:
-        {
-            return DefWindowProcW(
-                hwnd,
-                message,
-                wParam,
-                lParam
-            );
-        }
+            return DefWindowProcW(hwnd, message, wParam, lParam);
     }
 }
+
+#pragma endregion
+
+#pragma region MessageLoop
 
 bool Win32Window::ProcessMessages()
 {
     MSG message{};
 
-    while (PeekMessageW(
-        &message,
-        nullptr,
-        0,
-        0,
-        PM_REMOVE
-    )){
-        if(message.message == WM_QUIT)
+    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
+    {
+        if (message.message == WM_QUIT)
         {
             m_isRunning = false;
             return false;
         }
 
         TranslateMessage(&message);
-        DispatchMessage(&message);
+        DispatchMessageW(&message);
     }
 
     return m_isRunning;
 }
+
+#pragma endregion

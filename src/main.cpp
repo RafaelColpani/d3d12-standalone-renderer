@@ -1,25 +1,23 @@
-
 #include "Platform/Win32Window.h"
 #include "Renderer/D3D12Renderer.h"
 
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
-#include <cstdlib>
 
 int main()
 {
-    constexpr UINT WindowWidth = 512;
-    constexpr UINT WindowHeight = 512;
+    constexpr UINT kWindowWidth = 512;
+    constexpr UINT kWindowHeight = 512;
 
     try
     {
-        // Create the Win32 window.
         Win32Window window;
 
         if (!window.Create(
             GetModuleHandleW(nullptr),
-            WindowWidth,
-            WindowHeight,
+            kWindowWidth,
+            kWindowHeight,
             L"D3D12 Standalone Renderer"
         ))
         {
@@ -29,28 +27,25 @@ int main()
             );
         }
 
-        // Initialize the Direct3D 12 renderer.
         D3D12Renderer renderer;
-
         renderer.Initialize(
             window.GetHandle(),
-            WindowWidth,
-            WindowHeight
+            kWindowWidth,
+            kWindowHeight
         );
 
-        // Main application loop.
+        // Process Windows messages and render while the window is open.
         while (window.ProcessMessages())
         {
             renderer.Render();
         }
     }
-    
     catch (const std::exception& error)
     {
         MessageBoxA(
             nullptr,
             error.what(),
-            "Renderer Initialization Error",
+            "Renderer Error",
             MB_OK | MB_ICONERROR
         );
 
