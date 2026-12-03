@@ -7,41 +7,31 @@
 
 A learning-focused real-time renderer built from scratch with **C++20**, **Direct3D 12**, and **HLSL**.
 
-The goal is to explore low-level graphics programming, GPU rendering pipelines, shader development, and rendering techniques without relying on existing game engines such as Unreal Engine or Unity. The project is developed incrementally, with each milestone introducing new graphics concepts and rendering systems.
+Development is organized into incremental milestones, focusing on graphics pipeline implementation, GPU resource management, shader development, and rendering techniques.
 
-![HLSL triangle](docs/screenshots/first-triangle.PNG)
-
-## Overview
-
-The renderer is a native Windows application that initializes a Direct3D 12 device, compiles HLSL shaders, uploads vertex data to the GPU, and renders a colored triangle through a custom graphics pipeline.
+<img src="docs/screenshots/first-triangle.PNG" width="400">
 
 ## Features
 
-- Native Win32 application window
-- Direct3D 12 device initialization
-- DXGI swap chain with double buffering
-- Command queues, command allocators, and command lists
-- GPU synchronization using fences
-- Render Target Views (RTV)
-- Custom Pipeline State Object (PSO)
-- Root Signature configuration
-- Vertex Buffer creation and GPU resource management
-- HLSL Vertex and Pixel Shaders
-- Shader compilation with DirectX Shader Compiler (DXC)
-- RGB vertex color interpolation
+- Native Win32 application window.
+- Direct3D 12 device initialization.
+- DXGI swap chain with double buffering.
+- Command queues, allocators, and command lists.
+- CPU/GPU synchronization using fences.
+- Vertex buffer creation and GPU resource management.
+- Root Signature and Graphics Pipeline State Object (PSO).
+- HLSL vertex and pixel shaders compiled with DXC (Shader Model 6.0).
+- RGB vertex color interpolation.
+- Time-based triangle rotation using HLSL and Root Constants.
+- Basic renderer diagnostics displayed in the window title:
+    - Swap chain resolution.
+    - Frames per second (FPS).
+    - Average frame time.
 
-## Core Systems
-
-| System | Responsibility |
-|--------|----------------|
-| **Platform** | Native Windows functionality: window creation and event processing through the Win32 API. |
-| **Renderer** | Direct3D 12 initialization, GPU resources, command submission, swap chain presentation, synchronization, and pipeline configuration. |
-| **Shaders** | HLSL source files used by the rendering pipeline. |
-| **CMake** | Project configuration, C++ compilation, and HLSL shader compilation through DXC. |
 
 ## Rendering Pipeline
 
-The triangle is rendered through the following pipeline:
+The current renderer follows this pipeline:
 
 ```text
 CPU
@@ -85,11 +75,6 @@ CPU
 - CMake 3.25 or newer
 - DirectX Shader Compiler (DXC), compatible with Shader Model 6.0
 
-**Optional:** Visual Studio Code with the following extensions:
-
-- [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) (Microsoft)
-- [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools) (Microsoft)
-
 ### 1. Clone the repository
 
 ```bash
@@ -128,3 +113,11 @@ CMake searches for DXC automatically in the Windows SDK installation directories
 ```bash
 cmake -S . -B build -A x64 -DDXC_EXECUTABLE="PATH_TO_DXC/dxc.exe"
 ```
+
+### Roadmap
+
+1. [x] Triangle -> Render a triangle using a custom Vertex Buffer and HLSL shaders.
+2. [x] Triangle Rotation -> Implement time-based rotation using HLSL and Root Constants.
+3. [x] Basic Renderer Diagnostics -> Display resolution, FPS, and average frame time.
+4. [ ] 3D Cube(Vertex Colors & Perspective) -> Render a colored cube using 3D geometry and perspective projection.
+5. [ ] Rotating Cube -> Implement animated 3D transformations.
