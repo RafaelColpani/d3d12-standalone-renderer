@@ -23,6 +23,8 @@ public:
     void BeginFrame(const float clearColor[4]);
     void EndFrame();
 
+    [[nodiscard]] DXGI_SWAP_CHAIN_DESC1 GetSwapChainDescription() const;
+
     [[nodiscard]] ID3D12Device* GetDevice() const noexcept
     {
         return m_device.Get();

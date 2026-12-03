@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Windows.h>
 #include <d3d12.h>
 #include <wrl/client.h>
 
@@ -24,16 +25,32 @@ private:
     void CreateRootSignature();
     void CreatePipelineState();
     void CreateTriangleGeometry();
-    void UpdateAnimation();
+
+    void UpdateAnimation(float deltaTimeSeconds);
+    void UpdateFrameStatistics(
+        double elapsedSeconds,
+        std::chrono::steady_clock::time_point currentTime
+    );
+    void UpdateWindowTitle() const;
 
     Microsoft::WRL::ComPtr<ID3D12RootSignature> m_rootSignature;
     Microsoft::WRL::ComPtr<ID3D12PipelineState> m_pipelineState;
 
     VertexBuffer m_triangleVertexBuffer;
 
-    float m_rotationAngleRadians = 0.0f;
-    std::chrono::steady_clock::time_point m_lastFrameTime{};
+    HWND m_windowHandle = nullptr;
 
-    // Keep the context last: it waits for GPU work before other renderer resources are destroyed.
+    float m_rotationAngleRadians = 0.0f;
+
+    std::chrono::steady_clock::time_point m_lastFrameTime{};
+    std::chrono::steady_clock::time_point m_lastStatsUpdateTime{};
+
+    double m_accumulatedFrameTimeSeconds = 0.0;
+    unsigned int m_framesSinceStatsUpdate = 0;
+
+    float m_fps = 0.0f;
+    float m_averageFrameTimeMs = 0.0f;
+
+    // Keep the context last so it waits for GPU work before other resources are released.
     D3D12Context m_context;
 };

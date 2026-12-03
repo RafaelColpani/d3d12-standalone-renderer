@@ -140,6 +140,22 @@ void D3D12Context::CreateSwapChain(HWND hwnd)
     );
 }
 
+DXGI_SWAP_CHAIN_DESC1 D3D12Context::GetSwapChainDescription() const
+{
+    if (m_swapChain == nullptr)
+    {
+        throw std::logic_error("Swap chain is not initialized.");
+    }
+
+    DXGI_SWAP_CHAIN_DESC1 description{};
+    d3d12::utils::ThrowIfFailed(
+        m_swapChain->GetDesc1(&description),
+        "Get Swap Chain Description"
+    );
+
+    return description;
+}
+
 void D3D12Context::CreateRenderTargets()
 {
     D3D12_DESCRIPTOR_HEAP_DESC heapDesc{};
