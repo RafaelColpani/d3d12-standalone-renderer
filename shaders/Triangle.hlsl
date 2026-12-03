@@ -10,16 +10,38 @@ struct PSInput
     float4 color    : COLOR;
 };
 
-// Transforms vertex input into clip-space output and forwards vertex color.
+// Supplied by the CPU through root parameter 0 (b0).
+cbuffer RotationConstants : register(b0)
+{
+    float angleRadians;
+};
+
+// Rotate each vertex around the Z axis and pass its color to the pixel shader.
 PSInput VSMain(VSInput input)
 {
     PSInput output;
-    output.position = float4(input.position, 1.0f);
+
+    const float cosTheta = cos(angleRadians);
+    const float sinTheta = sin(angleRadians);
+
+    const float2 position = input.position.xy;
+
+    const float2 rotatedPosition = float2(
+        position.x * cosTheta - position.y * sinTheta,
+        position.x * sinTheta + position.y * cosTheta
+    );
+
+    output.position = float4(
+        rotatedPosition,
+        input.position.z,
+        1.0f
+    );
+
     output.color = input.color;
     return output;
 }
 
-// Returns the interpolated color for each pixel shader invocation.
+// Return the interpolated vertex color for each pixel shader invocation.
 float4 PSMain(PSInput input) : SV_TARGET
 {
     return input.color;

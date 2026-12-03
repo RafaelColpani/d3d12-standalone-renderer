@@ -7,8 +7,8 @@
 
 int main()
 {
-    constexpr UINT kWindowWidth = 512;
-    constexpr UINT kWindowHeight = 512;
+    constexpr UINT kWindowWidth = 800;
+    constexpr UINT kWindowHeight = 800;
 
     try
     {
@@ -34,7 +34,7 @@ int main()
             kWindowHeight
         );
 
-        // Process Windows messages and render while the window is open.
+        // Process window events and render frames until the window closes.
         while (window.ProcessMessages())
         {
             renderer.Render();

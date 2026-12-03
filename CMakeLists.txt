@@ -1,6 +1,4 @@
 cmake_minimum_required(VERSION 3.25)
-
-# Preserve literal parentheses in the ProgramFiles(x86) environment variable name.
 cmake_policy(SET CMP0053 NEW)
 
 project(
@@ -18,29 +16,24 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # --------------------------------------------------
-# Locate DirectX Shader Compiler (DXC)
+# Find DirectX Shader Compiler (DXC)
 # --------------------------------------------------
 
 set(DXC_HINTS)
 set(ProgramFiles_x86 "$ENV{ProgramFiles\(x86\)}")
 set(WINDOWS_KITS_BIN "${ProgramFiles_x86}/Windows Kits/10/bin")
 
-# Search installed Windows SDK versions, newest first.
 file(GLOB WINDOWS_KIT_VERSIONS
     LIST_DIRECTORIES true
     "${WINDOWS_KITS_BIN}/*"
 )
 
-list(SORT WINDOWS_KIT_VERSIONS
-    COMPARE NATURAL
-    ORDER DESCENDING
-)
+list(SORT WINDOWS_KIT_VERSIONS COMPARE NATURAL ORDER DESCENDING)
 
 foreach(SDK_DIR IN LISTS WINDOWS_KIT_VERSIONS)
     list(APPEND DXC_HINTS "${SDK_DIR}/x64")
 endforeach()
 
-# Allow a custom DXC directory through the DXC_PATH environment variable.
 if(DEFINED ENV{DXC_PATH} AND NOT "$ENV{DXC_PATH}" STREQUAL "")
     list(APPEND DXC_HINTS "$ENV{DXC_PATH}")
 endif()
@@ -62,23 +55,13 @@ message(STATUS "DXC found: ${DXC_EXECUTABLE}")
 # HLSL Shader Compilation
 # --------------------------------------------------
 
-set(SHADER_SOURCE
-    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/Triangle.hlsl"
-)
-
-set(SHADER_OUTPUT_DIR
-    "${CMAKE_CURRENT_BINARY_DIR}/shaders"
-)
+set(SHADER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/shaders/Triangle.hlsl")
+set(SHADER_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/shaders")
 
 file(MAKE_DIRECTORY "${SHADER_OUTPUT_DIR}")
 
-set(VERTEX_SHADER_OUTPUT
-    "${SHADER_OUTPUT_DIR}/TriangleVS.dxil"
-)
-
-set(PIXEL_SHADER_OUTPUT
-    "${SHADER_OUTPUT_DIR}/TrianglePS.dxil"
-)
+set(VERTEX_SHADER_OUTPUT "${SHADER_OUTPUT_DIR}/TriangleVS.dxil")
+set(PIXEL_SHADER_OUTPUT "${SHADER_OUTPUT_DIR}/TrianglePS.dxil")
 
 add_custom_command(
     OUTPUT "${VERTEX_SHADER_OUTPUT}"
@@ -116,7 +99,6 @@ add_custom_target(RendererShaders
         "${PIXEL_SHADER_OUTPUT}"
 )
 
-# Generate the absolute shader output path for the C++ application.
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 configure_file(
@@ -126,40 +108,23 @@ configure_file(
 )
 
 # --------------------------------------------------
-# Renderer Sources
+# Renderer Executable
 # --------------------------------------------------
 
-set(RENDERER_SOURCES
-    # Application
+add_executable(Renderer
     src/main.cpp
-
-    # Windows platform layer
     src/Platform/Win32Window.cpp
-
-    # Direct3D 12 renderer and pipeline
+    src/Renderer/D3D12Context.cpp
     src/Renderer/D3D12Renderer.cpp
-    src/Renderer/D3D12Pipeline.cpp
-    src/Renderer/ShaderUtils.cpp
-
-    # Geometry
-    src/Renderer/Geometry/TriangleGeometry.cpp
+    src/Renderer/Geometry/VertexBuffer.cpp
 )
 
-add_executable(Renderer ${RENDERER_SOURCES})
 add_dependencies(Renderer RendererShaders)
-
-# --------------------------------------------------
-# Include Directories
-# --------------------------------------------------
 
 target_include_directories(Renderer PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
-
-# --------------------------------------------------
-# Windows Configuration and Libraries
-# --------------------------------------------------
 
 target_compile_definitions(Renderer PRIVATE
     UNICODE
@@ -174,10 +139,6 @@ target_link_libraries(Renderer PRIVATE
     dxguid
     user32
 )
-
-# --------------------------------------------------
-# Compiler Warnings
-# --------------------------------------------------
 
 if(MSVC)
     target_compile_options(Renderer PRIVATE

@@ -1,7 +1,5 @@
 #include "Platform/Win32Window.h"
 
-#pragma region WindowConfiguration
-
 namespace
 {
 
@@ -16,18 +14,15 @@ constexpr DWORD kWindowStyle =
 
 } // namespace
 
-#pragma endregion
-
-#pragma region WindowLifecycle
-
 Win32Window::~Win32Window()
 {
-    // Destroy the native window if it is still alive.
     if (m_hwnd != nullptr)
     {
         DestroyWindow(m_hwnd);
     }
 }
+
+#pragma region WindowCreation
 
 bool Win32Window::Create(
     HINSTANCE instance,
@@ -36,35 +31,28 @@ bool Win32Window::Create(
     const wchar_t* title
 )
 {
-    if (
-        instance == nullptr ||
-        width == 0 ||
-        height == 0 ||
-        title == nullptr ||
-        m_hwnd != nullptr
-    )
+    if (instance == nullptr || width == 0 || height == 0 || title == nullptr || m_hwnd != nullptr)
     {
         return false;
     }
 
+    m_instance = instance;
     m_isRunning = true;
 
     WNDCLASSEXW windowClass{};
     windowClass.cbSize = sizeof(windowClass);
     windowClass.lpfnWndProc = &Win32Window::WindowProc;
-    windowClass.hInstance = instance;
+    windowClass.hInstance = m_instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     windowClass.lpszClassName = kWindowClassName;
 
-    if (RegisterClassExW(&windowClass) == 0 &&
-        GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
+    if (RegisterClassExW(&windowClass) == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
     {
         return false;
     }
 
-    // Convert the requested client area into the outer window dimensions.
-    RECT windowRect
-    {
+    // Convert the requested client size into the outer window size.
+    RECT windowRect{
         0,
         0,
         static_cast<LONG>(width),
@@ -87,7 +75,7 @@ bool Win32Window::Create(
         windowRect.bottom - windowRect.top,
         nullptr,
         nullptr,
-        instance,
+        m_instance,
         this
     );
 
@@ -111,13 +99,11 @@ LRESULT CALLBACK Win32Window::WindowProc(
     LPARAM lParam
 )
 {
+    // Associate the C++ window instance with the native Win32 window.
     if (message == WM_NCCREATE)
     {
-        const auto* createInfo =
-            reinterpret_cast<const CREATESTRUCTW*>(lParam);
-
-        auto* window =
-            static_cast<Win32Window*>(createInfo->lpCreateParams);
+        const auto* createInfo = reinterpret_cast<const CREATESTRUCTW*>(lParam);
+        auto* window = static_cast<Win32Window*>(createInfo->lpCreateParams);
 
         SetWindowLongPtrW(
             hwnd,
@@ -171,10 +157,6 @@ LRESULT Win32Window::HandleMessage(
             return DefWindowProcW(hwnd, message, wParam, lParam);
     }
 }
-
-#pragma endregion
-
-#pragma region MessageLoop
 
 bool Win32Window::ProcessMessages()
 {

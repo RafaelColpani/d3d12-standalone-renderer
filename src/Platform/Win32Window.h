@@ -11,14 +11,14 @@ public:
     Win32Window(const Win32Window&) = delete;
     Win32Window& operator=(const Win32Window&) = delete;
 
-    [[nodiscard]] bool Create(
+    bool Create(
         HINSTANCE instance,
         UINT width,
         UINT height,
         const wchar_t* title
     );
 
-    [[nodiscard]] bool ProcessMessages();
+    bool ProcessMessages();
 
     [[nodiscard]] HWND GetHandle() const noexcept
     {
@@ -40,6 +40,7 @@ private:
         LPARAM lParam
     );
 
+    HINSTANCE m_instance = nullptr;
     HWND m_hwnd = nullptr;
     bool m_isRunning = true;
 };

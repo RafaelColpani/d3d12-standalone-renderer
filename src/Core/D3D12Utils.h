@@ -10,7 +10,7 @@
 namespace d3d12::utils
 {
 
-// Converts failed HRESULT values into exceptions with a readable error code.
+// Convert failed HRESULT values into readable exceptions.
 inline void ThrowIfFailed(HRESULT result, std::string_view operation)
 {
     if (SUCCEEDED(result))
